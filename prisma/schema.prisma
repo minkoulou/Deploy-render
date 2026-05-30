@@ -8,6 +8,11 @@ datasource db {
   url =  env("DATABASE_URL")
 }
 
+enum Role{
+  USER
+  ADMIN
+}
+
 model blog {
   id                String @id @default(uuid()) @map("_id") 
   auteur            String
@@ -21,7 +26,7 @@ model User {
   email            String @unique
   password         String
   name             String
-  role             String @default("USER")
+  role             Role     @default(USER)
   refreshToken     String?
   createAt         DateTime @default(now())
 }

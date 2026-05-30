@@ -81,24 +81,73 @@ const authController = {
             const accesToken = generateAccessToken(user)
             const refreshToken = generateRefreshToken(user)
 
+            // const hashedRefresh = await bcrypt(refreshToken, 10)
+
             await prisma.user.update({
                 where: {id: user.id},
                 data: {refreshToken}
             })
 
 
-
             res.status(HttpCode.OK).json({
                 message: 'Connexion reussie', 
                 token: accesToken,
-                refreshToken: refreshToken,
+                refreshToken,
                 user: {id: user.id, email: user.email, role: user.role}
             })
 
         } catch (error) {
             return res.status(HttpCode.INTERNAL_SERVER_ERROR).json({ error: "Erreur lors de la creation du l'utilisateur" });
         }
+    },
+
+    logout: async(req, res)=>{
+        try {
+            const {refreshToken} = req.body
+            const user = await prisma.user.findFirst({where: {refreshToken}})
+
+            if (user) {
+                await prisma.user.update({
+                    where: {id: user.id },
+                    data: {refreshToken: null}
+                })
+            }
+            return res.status(HttpCode.OK).json({message: 'Deconnexion reussie'})
+
+        } catch (error) {
+            return res.status(HttpCode.INTERNAL_SERVER_ERROR).json({ error: "Erreur lors de la deconnexion" });
+        }
+
+
+    },
+
+    refreshToken: async (req, res)=>{
+        try {
+            const {refreshToken} = req.body
+            if (!refreshToken) {
+                return res.status(HttpCode.BAD_REQUEST).json({ message: "Veuillez entrer votre refresh token" });
+            }
+            const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET)
+            const user = await prisma.user.findUnique({
+                where: {id: decoded.id}
+            })
+            if (!user || user.refreshToken !== refreshToken) {
+                return res.status(HttpCode.UNAUTHORIZED).json({message: 'refresh token invalide ou expirer'})
+            }
+
+            const newAccesToken = generateAccessToken(user)
+
+            return res.status(HttpCode.OK).json({accesToken: newAccesToken})
+
+
+        } catch (error) {
+             return res.status(HttpCode.INTERNAL_SERVER_ERROR).json({ error: "refresh token invalide" });
+        }
+
     }
+
+
+
     
 }
 
