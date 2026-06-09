@@ -2,6 +2,7 @@ import express from 'express'
 import rateLimit from 'express-rate-limit'
 import router from './routes/blog.route.js'
 import auth_router from './routes/auth.route.js'
+import comment_router from './routes/comment.route.js'
 import morgan from 'morgan'
 
 const app = express()
@@ -20,6 +21,7 @@ app.use(morgan('combined'))
 
 app.use('/api', router)
 app.use('/api/auth', auth_router)
+app.use('/api/comment', comment_router)
 
 
 

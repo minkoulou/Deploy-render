@@ -7,6 +7,8 @@ const blogController = {
     createBlog:  async (req, res)=>{
         try {
             const {auteur, titre, description} = req.body
+            const userId = req.user.id
+
             if (!auteur || !titre || !description) {
                 return res.status(HttpCode.BAD_REQUEST).json({error: 'Tous les champs sont obligatoires'})
             }
@@ -16,7 +18,8 @@ const blogController = {
                     id: uuidv4(),
                     auteur,
                     titre,
-                    description
+                    description,
+                    userId: userId
                 }
             })
             if (!blog) {
@@ -32,6 +35,7 @@ const blogController = {
 
     getBlog: async (req, res)=> {
         try {
+
             const blogs = await prisma.blog.findMany({
                 orderBy: {postAt: 'desc'}
             })

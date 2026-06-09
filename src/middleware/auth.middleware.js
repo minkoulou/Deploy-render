@@ -18,7 +18,6 @@ const authMidlleWare = (req, res, next)=>{
     } catch (error) {
         return res.status(HttpCode.UNAUTHORIZED).json({error: 'token invalide ou expire'})
     }
-
 }
 
 export default authMidlleWare

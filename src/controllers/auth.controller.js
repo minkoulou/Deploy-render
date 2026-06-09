@@ -3,6 +3,7 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { HttpCode } from "../core/constants/index.js";
 import { v4 as uuidv4 } from "uuid";
+import { emailService } from "../services/email.service.js";
 
 const generateAccessToken = (user) =>{
     return jwt.sign({
@@ -30,7 +31,7 @@ const authController = {
             const {email, password, name, role} = req.body
 
             if (!email || !password ||!name) {
-                res.status(HttpCode.BAD_REQUEST).json({message: 'email ou password requis'})
+                return res.status(HttpCode.BAD_REQUEST).json({message: 'email ou password requis'})
             }
             const emailExist = await prisma.user.findUnique({
                 where: {
@@ -38,7 +39,7 @@ const authController = {
                 }
             }) 
             if (emailExist) {
-                res.status(HttpCode.BAD_REQUEST).json({message: 'cet email existe deja'})
+                return res.status(HttpCode.BAD_REQUEST).json({message: 'cet email existe deja'})
             }
 
             const hashPassword = await bcrypt.hash(password, 10)
@@ -51,9 +52,9 @@ const authController = {
                     role: role || "USER"
                 }
             })
+            emailService.sendWelcome(email, name)
 
-            res.status(HttpCode.CREATED).json({message: 'Utilisateur cree avec succes', newUser})
-
+           return res.status(HttpCode.CREATED).json({message: 'Utilisateur cree avec succes', newUser})
         } catch (error) {
             return res.status(HttpCode.INTERNAL_SERVER_ERROR).json({ error: "Erreur lors de la creation du l'utilisateur" });
         }
@@ -65,17 +66,17 @@ const authController = {
         try {
             const {email, password} = req.body
             if (!email || !password) {
-                 res.status(HttpCode.BAD_REQUEST).json({message: 'email ou password requis'})
+                return res.status(HttpCode.BAD_REQUEST).json({message: 'email ou password requis'})
             }
 
             const user = await prisma.user.findUnique({where:{email}})
             if (!user) {
-                res.status(HttpCode.NOT_FOUND).json({message: 'utilisateur introuvable'})
+               return res.status(HttpCode.NOT_FOUND).json({message: 'utilisateur introuvable'})
             }
 
             const verifyPassword = await bcrypt.compare(password, user.password)
             if (!verifyPassword) {
-                res.status(HttpCode.NOT_FOUND).json({message: 'password incorrecte'})
+                return res.status(HttpCode.NOT_FOUND).json({message: 'password incorrecte'})
             }
 
             const accesToken = generateAccessToken(user)
@@ -89,7 +90,7 @@ const authController = {
             })
 
 
-            res.status(HttpCode.OK).json({
+            return  res.status(HttpCode.OK).json({
                 message: 'Connexion reussie', 
                 token: accesToken,
                 refreshToken,

@@ -19,6 +19,13 @@ model blog {
   titre             String @unique
   description       String
   postAt            DateTime @default(now())
+
+// Creation des relations
+  userId            String
+  user              User @relation(fields: [userId], references: [id], onDelete:Cascade)
+
+// 
+  comments         Comment[]
 }
 
 model User {
@@ -29,5 +36,22 @@ model User {
   role             Role     @default(USER)
   refreshToken     String?
   createAt         DateTime @default(now())
+
+  blogs            blog[]
+  comments         Comment[]
+
 }
   
+model Comment {
+  id              String @id @default(uuid()) @map("_id")
+  content         String
+  createAt        DateTime @default(now())
+
+  // creation des relations
+  userId          String
+  user            User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  blogId          String
+  blogs           blog @relation(fields: [blogId], references: [id], onDelete: Cascade)
+}
+
