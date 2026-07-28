@@ -4,7 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon server.js"
+    "start": "nodemon server.js",
+    "prod": "node server.js",
+    "postinstall": "prisma generate --schema=./prisma/schema.prisma"
   },
   "keywords": [],
   "author": "",
@@ -20,8 +22,6 @@
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.10.1",
     "nodemailer": "^8.0.10",
-    "pg": "^8.20.0",
-    "typescript": "^6.0.3",
     "uuid": "^14.0.0"
   },
   "devDependencies": {
