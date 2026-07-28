@@ -4,6 +4,7 @@ import router from './routes/blog.route.js'
 import auth_router from './routes/auth.route.js'
 import comment_router from './routes/comment.route.js'
 import morgan from 'morgan'
+import cors from 'cors'
 
 const app = express()
 
@@ -17,6 +18,7 @@ const limiter = rateLimit({
 app.use(express.json())
 app.use(limiter)
 app.use(morgan('combined'))
+app.use(cors())
 
 
 app.use('/api', router)

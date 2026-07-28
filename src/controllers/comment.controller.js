@@ -37,8 +37,34 @@ const commentController = {
                 return res.status(HttpCode.INTERNAL_SERVER_ERROR).json({error: 'erreur serveur'})
             }
     },
-    
-    // getCommentById
+      
+    // getCommentByBlog
+    getCommentByBlog: async(req, res)=>{
+        const {blogId} = req.params
+        const blogExist = await prisma.blog.findUnique({
+            where:{id:blogId}
+        })
+        if (!blogExist) {
+           return res.status(HttpCode.NOT_FOUND).json({message: 'Blog introuvable'})
+        }
+
+        const comments = await prisma.comment.findMany({
+            where: {blogId},
+
+            include: {user:{
+                select:{name:true}
+            }},
+
+            orderBy:{createAt: 'desc'}
+
+        })
+
+        if (!comments) {
+            return res.status(HttpCode.NOT_FOUND).json({message: 'Aucun commentaire pour ce blog'})
+        }
+        return res.status(HttpCode.OK).json(comments)
+    }
+
 
 }
 

@@ -10,15 +10,15 @@ const generateAccessToken = (user) =>{
         id: user.id,
         role: user.role},
         process.env.JWT_ACCESS_SECRET,
-        {expiresIn: '15m'}
+        {expiresIn: '1m'}
     )       
-}
+}   
 
 const generateRefreshToken = (user) =>{
     return jwt.sign({
         id: user.id},
         process.env.JWT_REFRESH_SECRET,
-        {expiresIn: '7d'}
+        {expiresIn: '2m'}
     )       
 }
 
